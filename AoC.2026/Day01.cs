@@ -1,6 +1,17 @@
-﻿namespace AoC._2026;
+﻿using System.Globalization;
+
+namespace AoC._2026;
 
 public class Day01
 {
-    
+    public static string Calculate(string input)
+    {
+        var values = input.Split("\n");
+        var result = values
+            .GroupBy(x => x, (x, y) => (C: y.Count(), V: decimal.Parse(x)))
+            .OrderByDescending(x => x.C)
+            .Take(3)
+            .Aggregate(1m, (x, y) => x * y.V);
+        return result.ToString(CultureInfo.CurrentCulture);
+    }
 }
