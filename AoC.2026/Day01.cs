@@ -4,7 +4,7 @@ namespace AoC._2026;
 
 public class Day01
 {
-    public static string Calculate(string input)
+    public static string CalculatePart1(string input)
     {
         var values = input.Split("\n");
         var result = values
@@ -14,4 +14,5 @@ public class Day01
             .Aggregate(1m, (x, y) => x * y.V);
         return result.ToString(CultureInfo.CurrentCulture);
     }
+    
 }
