@@ -2,9 +2,9 @@ using System.Globalization;
 
 namespace AoC._2026;
 
-public class Day02
+public static class Day02
 {
-    public static string CalculatePart1(string program)
+    public static string CalculatePart01(string program)
     {
         return Rec('r', program[0], program[1..]).ToString(CultureInfo.CurrentCulture);
 
@@ -35,7 +35,7 @@ public class Day02
         })
         .ToArray();
         
-        return CalculatePart1(new string(reorderedProgram));
+        return CalculatePart01(new string(reorderedProgram));
     }
 
     private static int CalcDistance(char a, char b)

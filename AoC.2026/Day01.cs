@@ -2,9 +2,9 @@
 
 namespace AoC._2026;
 
-public class Day01
+public static class Day01
 {
-    public static string CalculatePart1(string input)
+    public static string CalculatePart01(string input)
     {
         var values = input.Split(Environment.NewLine);
         var result = values

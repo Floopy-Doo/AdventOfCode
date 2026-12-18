@@ -8,7 +8,7 @@ public class Day01Facts
     [MemberData(nameof(DataPart01))]
     public void ValidateDay01Part01WithSampleData(string input, string expected)
     {
-        string result = Day01.CalculatePart1(input.ReplaceLineEndings(Environment.NewLine));
+        string result = Day01.CalculatePart01(input.ReplaceLineEndings(Environment.NewLine));
         
         result.Should().Be(expected);
     }    
@@ -25,7 +25,7 @@ public class Day01Facts
     [Fact]
     public void ValidateDay01Part01WithPuzzleInput()
     {
-        string result = Day01.CalculatePart1(AocInput.Day01Input.ReplaceLineEndings(Environment.NewLine));
+        string result = Day01.CalculatePart01(AocInput.Day01Input.ReplaceLineEndings(Environment.NewLine));
 
         result.Should().Be("11420235");
     }
