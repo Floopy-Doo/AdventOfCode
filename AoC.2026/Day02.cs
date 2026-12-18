@@ -18,8 +18,24 @@ public class Day02
 
             return calcDistance + Rec(instruction, remainingProgram[0], remainingProgram[1..]);
         }
-    
-        throw new NotImplementedException();
+    }
+
+    public static string CalculatePart02(string program)
+    {
+        var distanceOrder = new[] { 'r', 'v', 'b', 'g', 'y', 'o' };
+        var reorderedProgram = program.OrderBy(x => x switch
+        {
+            'r' => 1,
+            'v' => 2,
+            'b' => 3,
+            'g' => 4,
+            'y' => 5,
+            'o' => 6,
+            _ => throw new ArgumentOutOfRangeException(nameof(program), program, null),
+        })
+        .ToArray();
+        
+        return CalculatePart1(new string(reorderedProgram));
     }
 
     private static int CalcDistance(char a, char b)
@@ -32,21 +48,5 @@ public class Day02
         if (indexOfA > indexOfB) return indexOfB + maxDistance - indexOfA;
         if (indexOfA < indexOfB) return indexOfB - indexOfA;
         return maxDistance;
-    }
-
-    static IEnumerable<char> MapGenerator()
-    {
-        yield return 'r';
-        yield return 'o';
-        yield return 'y';
-        yield return 'g';
-        yield return 'b';
-        yield return 'v';
-        yield return 'r';
-        yield return 'o';
-        yield return 'y';
-        yield return 'g';
-        yield return 'b';
-        yield return 'v';
     }
 }
