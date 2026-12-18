@@ -18,27 +18,77 @@ public class Day03Facts
     {
         string result = Day03.CalculatePart01(AocInput.Day03Input.ReplaceLineEndings(Environment.NewLine));
 
-        result.Should().Be("TODO");
+        result.Should().Be("371");
     }
+
+    [Theory]
+    [MemberData(nameof(DataParseInput))]
+    public void ParseInputMarksEachTreeAsTrue(string input, bool[][] expected)
+    {
+        bool[][] result = Day03.ParseInput(input.ReplaceLineEndings(Environment.NewLine));
+
+        result.Should().BeEquivalentTo(expected, options => options.WithStrictOrdering());
+    }
+
+    [Theory]
+    [MemberData(nameof(DataCountPossibleSquares))]
+    public void CountPossibleSquaresCountsSquaresWithTopLeftCornerAtPosition(string input, int x, int y, int maxSize, int expected)
+    {
+        bool[][] grid = Day03.ParseInput(input.ReplaceLineEndings(Environment.NewLine));
+
+        int result = Day03.CountPossibleSquares(x, y, maxSize, grid);
+
+        result.Should().Be(expected);
+    }
+
+    public static TheoryData<string, bool[][]> DataParseInput => new()
+    {
+        { "#", [[true]] },
+        { ".", [[false]] },
+        { "#.\n.#", [[true, false], [false, true]] },
+        {
+            "#...#\n.....\n..#.#",
+            [
+                [true, false, false, false, true],
+                [false, false, false, false, false],
+                [false, false, true, false, true],
+            ]
+        },
+        {
+            "##.\n#..\n...\n..#",
+            [
+                [true, true, false],
+                [true, false, false],
+                [false, false, false],
+                [false, false, true],
+            ]
+        },
+    };
+
+    public static TheoryData<string, int, int, int, int> DataCountPossibleSquares => new()
+    {
+        { "#...#\n.....\n.....\n.....\n#...#", 0, 0, 5, 1 },
+        { "#####\n#####\n#####\n#####\n#####", 0, 0, 5, 4 },
+        { "#####\n#####\n#####\n#####\n#####", 2, 2, 3, 2 },
+        { "#.#.#\n.....\n#.#.#\n.....\n#.#.#", 0, 0, 5, 2 },
+        { "#.#.#\n.....\n#.#.#\n.....\n#.#.#", 2, 2, 3, 1 },
+        { "#.\n.#", 0, 0, 2, 0 },
+        { ".#\n##", 0, 0, 2, 0 },
+        { "#.###\n.##.#\n##.##\n.#.#.\n.##.#", 0, 0, 5, 0 },
+        { "#.###\n.##.#\n##.##\n.#.#.\n.##.#", 1, 0, 4, 0 },
+    };
 
     public static TheoryData<string, string> DataPart01 => new()
     {
-        // one square each
         { "#...#\n.....\n.....\n.....\n#...#", "1" },
         { ".#..#\n.....\n.....\n.#..#\n.....", "1" },
         { ".....\n.....\n.##..\n.##..\n.....", "1" },
         { "#.###\n.##.#\n##.##\n.#.#.\n.##.#", "1" },
-
-        // two squares each
         { "#..#\n.##.\n.##.\n#..#", "2" },
         { "#...#\n.....\n..#.#\n.....\n#.#.#", "2" },
         { "#...#..\n.......\n..#...#\n.......\n#...#..\n.......\n..#...#", "2" },
         { ".##..\n.##.#\n.....\n#.##.\n..##.", "2" },
-
-        // four small and one large
         { "#.#.#\n.....\n#.#.#\n.....\n#.#.#", "5" },
-
-        // fully filled 5x5
         { "#####\n#####\n#####\n#####\n#####", "30" },
     };
 }
