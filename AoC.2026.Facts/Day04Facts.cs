@@ -13,6 +13,31 @@ public class Day04Facts
         result.Should().Be(expected);
     }
 
+    [Fact]
+    public void ValidateDay04Part01WithPuzzleInput()
+    {
+        string result = Day04.CalculatePart01(AocInput.Day04Input.ReplaceLineEndings(Environment.NewLine));
+
+        result.Should().Be("8221");
+    }
+
+    [Theory]
+    [MemberData(nameof(DataPart02))]
+    public void ValidateDay04Part02WithSampleData(string input, string expected)
+    {
+        string result = Day04.CalculatePart02(input.ReplaceLineEndings(Environment.NewLine));
+
+        result.Should().Be(expected);
+    }
+
+    public static TheoryData<string, string> DataPart02 => new()
+    {
+        {
+            "rro??\n?g\n?g???\n??r?????\n??g?\n??\nyy?v?o\n???v\nb?g??\n?y??v?or\n????r?o\n??\n?????\n?r??v?r",
+            "16"
+        },
+    };
+
     public static TheoryData<string, string> DataPart01 => new()
     {
         { "rgbrgbrgbr", "3" },
