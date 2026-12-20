@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace AoC._2026;
 
 public static class Day03
@@ -14,25 +16,70 @@ public static class Day03
                 count += CountPossibleSquares(x, y, Math.Min(grid[y].Length - x, grid.Length - y), grid);
             }
         }
-        
+
+        return count.ToString();
+    }
+
+    public static string CalculatePart02(string input)
+    {
+        var treeField = ParseField(input);
+
+        var count = 0;
+        foreach (var tree in treeField.PositionOfTrees)
+        {
+            count += CountPossibleSquaresAllAngles(tree.Key, treeField);
+        }
         return count.ToString();
     }
 
     public static int CountPossibleSquares(int initialX, int initialY, int maxSize, bool[][] grid)
     {
         if (grid[initialY][initialX] == false) return 0;
-        
+
         int count = 0;
         for (int i = 1; i < maxSize; i++)
         {
-            var hasCornerTopLeft = grid[initialY + i][initialX];
-            var hasCornerBottomRight = grid[initialY][initialX + i];
-            var hasCornerBottomLeft = grid[initialY + i][initialX + i];
+            var hasCornerTopRight = grid[initialY + i][initialX];
+            var hasCornerBottomLeft = grid[initialY][initialX + i];
+            var hasCornerBottomRight = grid[initialY + i][initialX + i];
 
-            count += hasCornerBottomLeft && hasCornerBottomRight && hasCornerTopLeft ? 1 : 0;
+            count += hasCornerBottomRight && hasCornerBottomLeft && hasCornerTopRight ? 1 : 0;
         }
 
         return count;
+    }
+
+
+    public static int CountPossibleSquaresAllAngles(int pos, TreeField treeField)
+    {
+        if (treeField.PositionOfTrees.ContainsKey(pos) == false) return 0;
+
+        var cornerTopLeftVector = treeField.PositionOfTrees[pos];
+        
+        var count = 0;
+        var allPossibleTopRightCorners = treeField
+            .PositionOfTrees
+            .Where(x => x.Key > pos && x.Key % treeField.LengthOfField > pos % treeField.LengthOfField);
+        foreach (var cornerTopRightData in allPossibleTopRightCorners)
+        {
+            var edgeVector = cornerTopLeftVector - cornerTopRightData.Value;
+            var edgePerpendicularVector = new Vector2(edgeVector.Y, -edgeVector.X);
+
+            var cornerBottomLeftVector = cornerTopLeftVector + edgePerpendicularVector;
+            var cornerBottomRightVector = cornerTopRightData.Value + edgePerpendicularVector;
+            
+            if (cornerBottomLeftVector.X < 0) continue;
+
+            count += IsTree(treeField, cornerBottomLeftVector) && IsTree(treeField, cornerBottomRightVector) ? 1 : 0;
+        }
+        
+        return count;
+
+        static int VectorToPos(Vector2 vector, int lengthOfField) => 
+            (int)(vector.Y * lengthOfField + vector.X);
+
+        static bool IsTree(TreeField treeField, Vector2 treeVector) =>
+            treeField.PositionOfTrees.ContainsKey(VectorToPos(treeVector, treeField.LengthOfField));
     }
 
 
@@ -41,4 +88,18 @@ public static class Day03
         var lines = input.Split(Environment.NewLine);
         return lines.Select(line => line.Select(x => x == '#').ToArray()).ToArray();
     }
+
+    public static TreeField ParseField(string input)
+    {
+        var lengthOfField = input.IndexOf(Environment.NewLine, StringComparison.CurrentCulture);
+        var positionsOfTrees = input
+            .Where(x => Environment.NewLine.Contains(x) == false)
+            .Select((x, i) => (Value: x, Pos: i))
+            .Where(x => x.Value == '#')
+            .ToDictionary(x => x.Pos, x => new Vector2(x.Pos % lengthOfField, x.Pos / lengthOfField));
+        
+        return new TreeField(lengthOfField, positionsOfTrees);
+    }
+    
+    public sealed record TreeField(int LengthOfField, Dictionary<int, Vector2> PositionOfTrees);
 }
