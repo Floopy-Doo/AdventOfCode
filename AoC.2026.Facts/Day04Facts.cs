@@ -30,6 +30,14 @@ public class Day04Facts
         result.Should().Be(expected);
     }
 
+    [Fact]
+    public void ValidateDay04Part02WithPuzzleInput()
+    {
+        string result = Day04.CalculatePart02(AocInput.Day04Input.ReplaceLineEndings(Environment.NewLine));
+
+        result.Should().Be("1837");
+    }
+
     public static TheoryData<string, string> DataPart02 => new()
     {
         {
