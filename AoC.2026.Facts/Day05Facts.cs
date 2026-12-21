@@ -22,6 +22,28 @@ public class Day05Facts
     }
 
     [Theory]
+    [MemberData(nameof(DataPart02))]
+    public void ValidateDay05Part02WithSampleData(string input, string expected)
+    {
+        string result = Day05.CalculatePart02(input.ReplaceLineEndings(Environment.NewLine));
+
+        result.Should().Be(expected);
+    }
+
+    [Fact]
+    public void ValidateDay05Part02WithPuzzleInput()
+    {
+        string result = Day05.CalculatePart02(AocInput.Day05Input);
+
+        result.Should().Be("41593922");
+    }
+
+    public static TheoryData<string, string> DataPart02 => new()
+    {
+        { "[9] [*9] [/2] [1->9] [oct] [bksp]", "35332647" },
+    };
+
+    [Theory]
     [MemberData(nameof(DataParseInput))]
     public void ParseInputReturnsKeyForEachButton(string input, Key[] expected)
     {
@@ -71,6 +93,9 @@ public class Day05Facts
 
     public static TheoryData<decimal, Key[], decimal> DataChainKeys => new()
     {
+        { 4096, [new Key.Multiply(2)], 8192 },
+        { 8192, [new Key.Multiply(2)], 8192 },
+        { 4096, [new Key.Multiply(2), new Key.Multiply(2)], 8192 },
         { 0, [], 0 },
         { 26, [], 26 },
         { 0, [new Key.Value(3)], 3 },

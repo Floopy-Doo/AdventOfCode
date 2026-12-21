@@ -1,3 +1,4 @@
+using System.Drawing;
 using System.Globalization;
 using System.Text.RegularExpressions;
 
@@ -10,14 +11,36 @@ public static class Day05
         var allKeys = ParseInput(input);
         var allKeyCommandCombinationsOfMostTree = CreateCommandTreeRec(allKeys, 3, []);
 
-        var enumerable = allKeyCommandCombinationsOfMostTree
+        var result = allKeyCommandCombinationsOfMostTree
             .Select(keys => (keys, ChainKeys(0, keys)))
-            .Where(x => x.Item2 > 0);
-        var distinct = enumerable
-            .DistinctBy(x => x.Item2);
-        var result = distinct
+            .Where(x => x.Item2 > 0)
+            .DistinctBy(x => x.Item2)
             .Sum(x => x.Item2);
 
+        return result.ToString(CultureInfo.CurrentCulture);
+    }
+
+    public static string CalculatePart02(string input)
+    {
+        var allKeys = ParseInput(input);
+
+        var set = new HashSet<decimal>(10000);
+        var queue = new Queue<(decimal, Key)>(allKeys.Select(x => (0m, x)));
+        while (queue.Any())
+        {
+            var (value, key) = queue.Dequeue();
+            var nextValue = ChainKeys(value, [key]);
+            
+            if (set.Contains(nextValue)) continue;
+
+            set.Add(nextValue);
+            foreach (var nextKey in allKeys)
+            {
+                queue.Enqueue((nextValue, nextKey));
+            }
+        }
+
+        var result = set.Sum();
         return result.ToString(CultureInfo.CurrentCulture);
     }
 
@@ -37,16 +60,21 @@ public static class Day05
 
     public static decimal ChainKeys(decimal initialValue, IReadOnlyCollection<Key> actions)
     {
-        return actions.Aggregate(initialValue, (value, key) => key switch
+        return actions.Aggregate(initialValue, (value, key) => ClampToFourDigits(value, Apply(value, key)));
+
+        static decimal Apply(decimal value, Key key) => key switch
         {
             Key.Value x => value * 10 + x.Data,
             Key.Multiply x => value * x.Data,
             Key.Divide x => Convert.ToDecimal((long)(value / x.Data)),
             Key.Replace x => decimal.Parse(value.ToString(CultureInfo.CurrentCulture).Replace(x.Old, x.New)),
             Key.ConvertToOctal => decimal.Parse(Convert.ToString(Convert.ToInt32(value), 8)),
-            Key.Backspace => decimal.Parse("0" + value.ToString(CultureInfo.CurrentCulture)[..^1].ToString()),
+            Key.Backspace => decimal.Parse("0" + value.ToString(CultureInfo.CurrentCulture)[..^1]),
             _ => throw new NotImplementedException()
-        });
+        };
+
+        static decimal ClampToFourDigits(decimal value, decimal newValue) => 
+            newValue > 9999 ? value : newValue;
     }
 
     public static IReadOnlyCollection<Key> ParseInput(string input)
