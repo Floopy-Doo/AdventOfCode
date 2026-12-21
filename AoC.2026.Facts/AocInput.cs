@@ -6152,4 +6152,7 @@ public static class AocInput
         ???o??
         v????
         """;
+
+    public const string Day05Input =
+        "[0->3] [/2] [9] [bksp] [oct] [*5] [1->9] [4] [*7]";
 }
